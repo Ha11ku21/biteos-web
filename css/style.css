@@ -40,3 +40,24 @@ body{padding:0 0 80px 200px}
 nav{top:0;right:auto;width:200px;flex-direction:column;justify-content:flex-start;border:0;border-right:1px solid var(--line);padding-top:24px}
 nav a{flex:none;text-align:left;padding:12px 24px;font-size:.95rem}
 #add{bottom:32px;right:32px}}
+
+/* MONDO: イタリアンテーマ */
+:root{--bg:#152019;--card:#1E2C23;--line:#39493D;--text:#F4EBD9;--muted:#B5AF9C;--gold:#D9B36C;--wine:#9E2F25;
+--serif:"Bodoni 72",Didot,"Bodoni MT","Hiragino Mincho ProN","Yu Mincho",serif}
+body::before{content:"";position:fixed;z-index:2;left:0;right:0;top:env(safe-area-inset-top);height:4px;
+background:linear-gradient(90deg,#3F7A4E 33%,#F4EBD9 33% 66%,#B83A2E 66%)}
+#home>.brand{text-align:center;font-size:3.25rem;letter-spacing:.2em;color:var(--text)}
+.brand+p{text-align:center;font:italic 1.05rem var(--serif);color:var(--gold);padding-bottom:16px;border-bottom:3px double var(--gold)}
+h2{text-align:center;border-bottom:3px double var(--line)}
+.cats button{border:1px solid var(--line);border-radius:4px;text-align:center}
+.cats button:first-child{border-color:var(--wine)}
+.cats button::after{display:block;clear:both;font:italic .85rem var(--serif);color:var(--gold)}
+.cats button:first-child::after{content:"Bevande";color:var(--text)}
+.cats button:nth-child(2)::after{content:"Piatti"}
+.cats button:nth-child(3)::after{content:"Cucina"}
+.cats button:nth-child(4)::after{content:"Servizio"}
+.cats button:nth-child(5)::after{content:"Lavoro"}
+.cats button:nth-child(6)::after{content:"Sapere"}
+.cats small{float:none;display:block}
+input,select,textarea{border-radius:4px}
+#add{background:var(--wine);color:var(--text)}

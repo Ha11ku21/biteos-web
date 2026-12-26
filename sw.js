@@ -1,7 +1,7 @@
 // ファイルを更新したら番号を上げる（v2 → v3）
-const CACHE = 'biteos-v2';
+const CACHE = 'biteos-v3';
 const FILES = ['./', 'index.html', 'manifest.json', 'css/style.css', 'js/database.js', 'js/notes.js',
-  'js/navigation.js', 'js/app.js', 'assets/icons/icon-180.png', 'assets/icons/icon-512.png'];
+  'js/navigation.js', 'js/app.js', 'assets/icons/mondo-180.png', 'assets/icons/mondo-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
   self.skipWaiting();
