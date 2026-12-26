@@ -23,12 +23,16 @@
     <h2>おすすめワイン</h2><ul id="recList" class="notes"></ul><h2>飲み放題ワイン</h2><ul id="nomiList" class="notes"></ul><h2>最近のメモ</h2>
     <ul id="recent" class="notes"></ul>
   </section>
-  <section id="library"><h1>ライブラリ</h1><div id="filters" class="chips"></div><ul id="all" class="notes"></ul></section>
+  <section id="library"><h1>ライブラリ</h1><div id="filters" class="chips"></div><div id="wine" class="wine"></div><ul id="all" class="notes"></ul></section>
   <section id="search"><h1>検索</h1><input id="q" type="search" placeholder="料理名、品種、本文の言葉" aria-label="検索"><ul id="results" class="notes"></ul></section>
   <section id="work"><h1>勤務</h1><p class="muted">勤務中モードは今後追加します。</p></section>
   <section id="settings"><h1>設定</h1><p class="muted">データはこの端末内だけに保存されます。</p><label>データを読み込む<input id="import" type="file" accept=".json,application/json"></label><button id="export" class="chipbtn">バックアップを保存</button></section>
 </main>
 <button id="add" aria-label="新しいメモ">＋</button>
+<dialog id="viewer">
+  <div class="bar"><button id="back">戻る</button><button id="edit">編集</button></div>
+  <img id="vphoto" alt="メモの写真" hidden><h1 id="vtitle"></h1><p id="vcat" class="muted"></p><div id="vflags" class="chips"></div><div id="vbody"></div>
+</dialog>
 <dialog id="editor">
   <div class="bar"><button id="del" class="danger">削除</button><span id="status" class="muted"></span><button id="close">完了</button></div>
   <input id="title" placeholder="タイトル" aria-label="タイトル">

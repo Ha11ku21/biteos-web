@@ -11,18 +11,20 @@ function list(target, items, empty) {
     const b = el('button', '');
     b.append(el('b', n.title || '無題'), el('span', n.category + '　' + n.body));
     if (n.image) b.prepend(Object.assign(el('img', ''), { src: n.image, alt: '', className: 'thumb' }));
-    b.onclick = () => openEditor(n);
+    b.onclick = () => openViewer(n);
     const li = el('li', ''); li.append(b); return li;
   }));
   if (!items.length) target.append(Object.assign(el('li', empty), { className: 'muted' }));
 }
 
 function render() {
+  renderWine();
+  refreshViewer();
   notes.sort((a, b) => b.updated - a.updated);
   list($('recList'), notes.filter(n => n.rec), 'ワインを開いて「おすすめ」にチェックすると出ます。');
   list($('nomiList'), notes.filter(n => n.nomi), 'ワインを開いて「飲み放題」にチェックすると出ます。');
   list($('recent'), notes.slice(0, 5), '右下の＋から最初のメモを作れます。');
-  list($('all'), notes.filter(n => !filter || (FLAGS[filter] ? n[FLAGS[filter]] : n.category === filter)), 'この分類のメモはまだありません。');
+  list($('all'), notes.filter(n => (!filter || (FLAGS[filter] ? n[FLAGS[filter]] : n.category === filter)) && wineMatch(n)), 'この分類のメモはまだありません。');
   const q = norm($('q').value.trim());
   list($('results'), q ? notes.filter(n => norm(n.title + n.body + n.category).includes(q)) : [], q ? '見つかりませんでした。' : '言葉を入力してください。');
   $('cats').replaceChildren(...CATS.slice(0, 6).map(c => {
@@ -113,3 +115,69 @@ $('del').onclick = async () => {
 dbRun('readonly', s => s.getAll())
   .then(r => { notes = r; render(); })
   .catch(() => alert('保存データを読み込めませんでした。'));
+
+// ワインの絞り込み（本文の【色】【産地】【品種】【特徴】を読む）
+const picked = {};
+const FEATURES = { 'すっきり': /すっきり|爽|軽/, '果実味': /果実|ジューシー|フルーティ/, 'コク・重め': /コク|濃|どっしり|ボリュ|旨味|しっかり/, '魚に合う': /魚|和食/, '肉に合う': /お肉|肉料理/, 'オーガニック': /オーガニック|Organic|自然派/ };
+const field = (n, key) => (n.body.match(new RegExp('【' + key + '】([^\\n【]*)')) || [])[1]?.trim() || '';
+function traits(n) {
+  if (!field(n, '品種')) return null; // ワイン以外
+  const own = field(n, '特徴'); // 自分で書いた特徴があれば優先
+  const text = field(n, '店の紹介') + field(n, '品種の一般的な傾向') + n.title;
+  return {
+    色: [field(n, '色')], 国: [field(n, '産地').split(/[ 　]/)[0]], 品種: [field(n, '品種').replace(/他$/, '')],
+    特徴: own ? own.split(/[、,]/).map(s => s.trim()) : Object.keys(FEATURES).filter(k => FEATURES[k].test(text))
+  };
+}
+function wineMatch(n) {
+  const chosen = Object.entries(picked).filter(([, v]) => v);
+  if (!chosen.length) return true;
+  const t = traits(n);
+  return !!t && chosen.every(([k, v]) => t[k].includes(v));
+}
+function renderWine() {
+  const all = notes.map(traits).filter(Boolean);
+  $('wine').replaceChildren(...['色', '国', '品種', '特徴'].map(k => {
+    const values = [...new Set(all.flatMap(t => t[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ja'));
+    if (!values.includes(picked[k])) picked[k] = '';
+    const s = el('select', '');
+    s.setAttribute('aria-label', k);
+    s.append(new Option(k + '：すべて', ''), ...values.map(v => new Option(v, v)));
+    s.value = picked[k];
+    s.onchange = () => { picked[k] = s.value; render(); };
+    return s;
+  }));
+}
+
+// 閲覧画面
+let viewing = null;
+function openViewer(n) {
+  viewing = n;
+  refreshViewer();
+  if (!$('viewer').open) $('viewer').showModal();
+  $('viewer').scrollTop = 0;
+}
+function refreshViewer() {
+  const n = viewing;
+  if (!n) return;
+  if (!notes.includes(n)) { viewing = null; $('viewer').close(); return; }
+  $('vphoto').hidden = !n.image;
+  if (n.image) $('vphoto').src = n.image;
+  $('vtitle').textContent = n.title || '無題';
+  $('vcat').textContent = n.category;
+  $('vbody').textContent = n.body;
+  $('vflags').replaceChildren(...(n.category === 'ドリンク' ? Object.entries(FLAGS) : []).map(([label, key]) => {
+    const b = el('button', label);
+    b.setAttribute('aria-pressed', !!n[key]);
+    b.onclick = async () => {
+      n[key] = !n[key];
+      try { await dbRun('readwrite', s => s.put(n)); }
+      catch (e) { n[key] = !n[key]; alert('保存できませんでした。'); }
+      render();
+    };
+    return b;
+  }));
+}
+$('edit').onclick = () => openEditor(viewing);
+$('back').onclick = () => $('viewer').close();
+$('viewer').addEventListener('close', () => { viewing = null; });
