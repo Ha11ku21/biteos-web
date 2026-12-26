@@ -26,18 +26,20 @@
   <section id="library"><h1>ライブラリ</h1><div id="filters" class="chips"></div><ul id="all" class="notes"></ul></section>
   <section id="search"><h1>検索</h1><input id="q" type="search" placeholder="料理名、品種、本文の言葉" aria-label="検索"><ul id="results" class="notes"></ul></section>
   <section id="work"><h1>勤務</h1><p class="muted">勤務中モードは今後追加します。</p></section>
-  <section id="settings"><h1>設定</h1><p class="muted">バックアップと復元は次の段階で追加します。</p></section>
+  <section id="settings"><h1>設定</h1><p class="muted">データはこの端末内だけに保存されます。</p><label>データを読み込む<input id="import" type="file" accept=".json,application/json"></label><button id="export" class="chipbtn">バックアップを保存</button></section>
 </main>
 <button id="add" aria-label="新しいメモ">＋</button>
 <dialog id="editor">
   <div class="bar"><button id="del" class="danger">削除</button><span id="status" class="muted"></span><button id="close">完了</button></div>
   <input id="title" placeholder="タイトル" aria-label="タイトル">
   <select id="cat" aria-label="分類"></select>
+  <img id="photo" alt="メモの写真" hidden>
   <textarea id="body" placeholder="本文" aria-label="本文"></textarea>
 </dialog>
 <script src="js/database.js"></script>
 <script src="js/notes.js"></script>
 <script src="js/navigation.js"></script>
+<script src="js/data.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -9,6 +9,7 @@ function list(target, items, empty) {
   target.replaceChildren(...items.map(n => {
     const b = el('button', '');
     b.append(el('b', n.title || '無題'), el('span', n.category + '　' + n.body));
+    if (n.image) b.prepend(Object.assign(el('img', ''), { src: n.image, alt: '', className: 'thumb' }));
     b.onclick = () => openEditor(n);
     const li = el('li', ''); li.append(b); return li;
   }));
@@ -41,6 +42,8 @@ function openEditor(note) {
   $('body').value = current.body;
   $('cat').value = current.category;
   $('status').textContent = '';
+  $('photo').hidden = !current.image;
+  $('photo').src = current.image || '';
   $('editor').showModal();
 }
 
