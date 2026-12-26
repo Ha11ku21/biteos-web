@@ -20,7 +20,7 @@
     <h1 class="brand">MONDO</h1>
     <p class="muted">Cucina, vino e servizio</p>
     <div id="cats" class="cats"></div>
-    <h2>最近のメモ</h2>
+    <h2>おすすめワイン</h2><ul id="recList" class="notes"></ul><h2>飲み放題ワイン</h2><ul id="nomiList" class="notes"></ul><h2>最近のメモ</h2>
     <ul id="recent" class="notes"></ul>
   </section>
   <section id="library"><h1>ライブラリ</h1><div id="filters" class="chips"></div><ul id="all" class="notes"></ul></section>
@@ -34,6 +34,7 @@
   <input id="title" placeholder="タイトル" aria-label="タイトル">
   <select id="cat" aria-label="分類"></select>
   <img id="photo" alt="メモの写真" hidden>
+  <div class="opts"><label><input type="checkbox" id="rec">おすすめ</label><label><input type="checkbox" id="nomi">飲み放題</label><label class="pick">写真を追加・変更<input type="file" id="file" accept="image/*" hidden></label><button id="nophoto">写真を外す</button></div>
   <textarea id="body" placeholder="本文" aria-label="本文"></textarea>
 </dialog>
 <script src="js/database.js"></script>

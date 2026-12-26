@@ -66,3 +66,8 @@ input,select,textarea{border-radius:4px}
 #photo{max-width:100%;max-height:40vh;object-fit:contain;margin-top:16px}
 dialog[open]{overflow-y:auto}textarea{flex-shrink:0}
 .chipbtn{margin-top:24px;padding:0 20px;border:1px solid var(--gold);border-radius:4px}
+
+.opts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+.opts input{width:auto;margin:0 6px 0 0}
+.pick,#nophoto{color:var(--gold);text-decoration:underline;cursor:pointer}
+#photo{flex-shrink:0}

@@ -2,6 +2,7 @@ const CATS = ['ドリンク', '料理', '調理', '接客', '業務', '知識', 
 const $ = id => document.getElementById(id);
 let notes = [], current = null, filter = '', timer;
 
+const FLAGS = { '★おすすめ': 'rec', '飲み放題': 'nomi' };
 const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
 const norm = s => s.normalize('NFKC').toLowerCase();
 
@@ -18,8 +19,10 @@ function list(target, items, empty) {
 
 function render() {
   notes.sort((a, b) => b.updated - a.updated);
+  list($('recList'), notes.filter(n => n.rec), 'ワインを開いて「おすすめ」にチェックすると出ます。');
+  list($('nomiList'), notes.filter(n => n.nomi), 'ワインを開いて「飲み放題」にチェックすると出ます。');
   list($('recent'), notes.slice(0, 5), '右下の＋から最初のメモを作れます。');
-  list($('all'), notes.filter(n => !filter || n.category === filter), 'この分類のメモはまだありません。');
+  list($('all'), notes.filter(n => !filter || (FLAGS[filter] ? n[FLAGS[filter]] : n.category === filter)), 'この分類のメモはまだありません。');
   const q = norm($('q').value.trim());
   list($('results'), q ? notes.filter(n => norm(n.title + n.body + n.category).includes(q)) : [], q ? '見つかりませんでした。' : '言葉を入力してください。');
   $('cats').replaceChildren(...CATS.slice(0, 6).map(c => {
@@ -28,7 +31,7 @@ function render() {
     b.onclick = () => { filter = c; render(); location.hash = 'library'; };
     return b;
   }));
-  $('filters').replaceChildren(...['', ...CATS].map(c => {
+  $('filters').replaceChildren(...['', ...Object.keys(FLAGS), ...CATS].map(c => {
     const b = el('button', c || 'すべて');
     b.setAttribute('aria-pressed', filter === c);
     b.onclick = () => { filter = c; render(); };
@@ -37,23 +40,48 @@ function render() {
 }
 
 function openEditor(note) {
-  current = note || { id: Date.now().toString(36) + Math.random().toString(36).slice(2), title: '', body: '', category: filter || CATS[0] };
+  current = note || { id: Date.now().toString(36) + Math.random().toString(36).slice(2), title: '', body: '', category: CATS.includes(filter) ? filter : CATS[0] };
   $('title').value = current.title;
   $('body').value = current.body;
   $('cat').value = current.category;
   $('status').textContent = '';
-  $('photo').hidden = !current.image;
-  $('photo').src = current.image || '';
+  $('rec').checked = !!current.rec;
+  $('nomi').checked = !!current.nomi;
+  photo = current.image || '';
+  showPhoto();
   $('editor').showModal();
 }
+
+let photo = '';
+function showPhoto() {
+  $('photo').hidden = $('nophoto').hidden = !photo;
+  if (photo) $('photo').src = photo;
+}
+$('file').onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const bmp = await createImageBitmap(f);
+    const k = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+    const c = Object.assign(document.createElement('canvas'), { width: bmp.width * k, height: bmp.height * k });
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    photo = c.toDataURL('image/jpeg', 0.8);
+    showPhoto();
+    await save();
+  } catch (err) {
+    alert('この写真は読み込めませんでした。');
+  }
+  e.target.value = '';
+};
+$('nophoto').onclick = () => { photo = ''; showPhoto(); save(); };
 
 async function save() {
   clearTimeout(timer);
   const n = current;
   if (!n) return;
-  const next = { title: $('title').value, body: $('body').value, category: $('cat').value };
-  const changed = Object.keys(next).some(k => next[k] !== n[k]);
-  if (!changed || (!next.title && !next.body && !notes.includes(n))) return;
+  const next = { title: $('title').value, body: $('body').value, category: $('cat').value, rec: $('rec').checked, nomi: $('nomi').checked, image: photo };
+  const changed = Object.keys(next).some(k => (next[k] || '') !== (n[k] || ''));
+  if (!changed || (!next.title && !next.body && !next.image && !notes.includes(n))) return;
   Object.assign(n, next, { updated: Date.now() });
   if (!notes.includes(n)) notes.push(n);
   try {
