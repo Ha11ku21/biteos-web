@@ -1,0 +1,84 @@
+const CATS = ['ドリンク', '料理', '調理', '接客', '業務', '知識', 'その他'];
+const $ = id => document.getElementById(id);
+let notes = [], current = null, filter = '', timer;
+
+const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+const norm = s => s.normalize('NFKC').toLowerCase();
+
+function list(target, items, empty) {
+  target.replaceChildren(...items.map(n => {
+    const b = el('button', '');
+    b.append(el('b', n.title || '無題'), el('span', n.category + '　' + n.body));
+    b.onclick = () => openEditor(n);
+    const li = el('li', ''); li.append(b); return li;
+  }));
+  if (!items.length) target.append(Object.assign(el('li', empty), { className: 'muted' }));
+}
+
+function render() {
+  notes.sort((a, b) => b.updated - a.updated);
+  list($('recent'), notes.slice(0, 5), '右下の＋から最初のメモを作れます。');
+  list($('all'), notes.filter(n => !filter || n.category === filter), 'この分類のメモはまだありません。');
+  const q = norm($('q').value.trim());
+  list($('results'), q ? notes.filter(n => norm(n.title + n.body + n.category).includes(q)) : [], q ? '見つかりませんでした。' : '言葉を入力してください。');
+  $('cats').replaceChildren(...CATS.slice(0, 6).map(c => {
+    const b = el('button', c);
+    b.append(el('small', notes.filter(n => n.category === c).length + '件'));
+    b.onclick = () => { filter = c; render(); location.hash = 'library'; };
+    return b;
+  }));
+  $('filters').replaceChildren(...['', ...CATS].map(c => {
+    const b = el('button', c || 'すべて');
+    b.setAttribute('aria-pressed', filter === c);
+    b.onclick = () => { filter = c; render(); };
+    return b;
+  }));
+}
+
+function openEditor(note) {
+  current = note || { id: Date.now().toString(36) + Math.random().toString(36).slice(2), title: '', body: '', category: filter || CATS[0] };
+  $('title').value = current.title;
+  $('body').value = current.body;
+  $('cat').value = current.category;
+  $('status').textContent = '';
+  $('editor').showModal();
+}
+
+async function save() {
+  clearTimeout(timer);
+  const n = current;
+  if (!n) return;
+  const next = { title: $('title').value, body: $('body').value, category: $('cat').value };
+  const changed = Object.keys(next).some(k => next[k] !== n[k]);
+  if (!changed || (!next.title && !next.body && !notes.includes(n))) return;
+  Object.assign(n, next, { updated: Date.now() });
+  if (!notes.includes(n)) notes.push(n);
+  try {
+    await dbRun('readwrite', s => s.put(n));
+    $('status').textContent = '保存しました';
+  } catch (e) {
+    alert('保存できませんでした。本文をコピーして控えてください。');
+  }
+  render();
+}
+
+$('cat').replaceChildren(...CATS.map(c => el('option', c)));
+$('add').onclick = () => openEditor();
+$('close').onclick = () => $('editor').close();
+$('editor').addEventListener('close', async () => { await save(); current = null; });
+$('editor').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(save, 500); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && $('editor').open) save(); });
+$('q').oninput = render;
+$('del').onclick = async () => {
+  if (!confirm('このメモを削除しますか？元に戻せません。')) return;
+  clearTimeout(timer);
+  const id = current.id;
+  current = null;
+  await dbRun('readwrite', s => s.delete(id));
+  notes = notes.filter(n => n.id !== id);
+  $('editor').close();
+  render();
+};
+dbRun('readonly', s => s.getAll())
+  .then(r => { notes = r; render(); })
+  .catch(() => alert('保存データを読み込めませんでした。'));
