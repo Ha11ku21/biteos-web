@@ -24,10 +24,28 @@ $('import').onchange = async e => {
     e.target.value = '';
   }
 };
+// バックアップ：ファイルを作ってから、保存方法を選ぶ
+let backupUrl = '';
 $('export').onclick = async () => {
-  const name = 'mondo-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-  const file = new File([JSON.stringify({ notes })], name, { type: 'application/json' });
-  if (navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] }).catch(() => {});
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: name });
-  a.click();
+  const box = $('backup');
+  box.textContent = 'バックアップを作成中…';
+  try {
+    const all = await dbRun('readonly', s => s.getAll());
+    const name = 'mondo-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    const file = new File([JSON.stringify({ notes: all })], name, { type: 'application/json' });
+    const status = el('p', all.length + '件（' + (file.size / 1048576).toFixed(1) + 'MB）を用意しました。下から保存してください。');
+    URL.revokeObjectURL(backupUrl);
+    backupUrl = URL.createObjectURL(file);
+    const link = Object.assign(el('a', 'ダウンロードして保存'), { href: backupUrl, download: name, className: 'chipbtn' });
+    box.replaceChildren(status, link);
+    if (navigator.canShare?.({ files: [file] })) {
+      const share = Object.assign(el('button', '共有して保存（iPhone向け）'), { className: 'chipbtn' });
+      share.onclick = () => navigator.share({ files: [file] }).catch(e => {
+        if (e.name !== 'AbortError') status.textContent = '共有できませんでした（' + e.name + '）。ダウンロードを使ってください。';
+      });
+      box.append(share);
+    }
+  } catch (e) {
+    box.textContent = '作成できませんでした（' + e.name + '）。';
+  }
 };
