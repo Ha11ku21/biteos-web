@@ -26,9 +26,16 @@
   <section id="library"><h1>ライブラリ</h1><div id="filters" class="chips"></div><div id="wine" class="wine"></div><ul id="all" class="notes"></ul></section>
   <section id="search"><h1>検索</h1><input id="q" type="search" placeholder="料理名、品種、本文の言葉" aria-label="検索"><ul id="results" class="notes"></ul></section>
   <section id="work"><h1>勤務</h1><p class="muted">勤務中モードは今後追加します。</p></section>
-  <section id="settings"><h1>設定</h1><p class="muted">データはこの端末内だけに保存されます。</p><label>データを読み込む<input id="import" type="file" accept=".json,application/json"></label><button id="export" class="chipbtn">バックアップを保存</button><div id="backup"></div></section>
+  <section id="settings"><h1>設定</h1><p class="muted">データはこの端末内だけに保存されます。</p><label>データを読み込む<input id="import" type="file" accept=".json,application/json"></label><button id="export" class="chipbtn">バックアップを保存</button><div id="backup"></div><label class="toggle"><input type="checkbox" id="awake">開いている間は画面を暗くしない</label><p id="awakeState" class="muted"></p></section>
 </main>
 <button id="add" aria-label="新しいメモ">＋</button>
+<button id="memoBtn"></button>
+<dialog id="memo">
+  <div class="bar"><span>やること・メモ</span><button id="memoClose">閉じる</button></div>
+  <div class="row"><input id="task" placeholder="やることを追加" aria-label="やることを追加" enterkeyhint="done"><button id="taskAdd">追加</button></div>
+  <ul id="tasks"></ul>
+  <textarea id="free" placeholder="自由メモ" aria-label="自由メモ"></textarea>
+</dialog>
 <dialog id="viewer">
   <div class="bar"><button id="back">戻る</button><button id="edit">編集</button></div>
   <img id="vphoto" alt="メモの写真" hidden><h1 id="vtitle"></h1><p id="vcat" class="muted"></p><div id="vflags" class="chips"></div><div id="vbody"></div>
@@ -45,6 +52,7 @@
 <script src="js/notes.js"></script>
 <script src="js/navigation.js"></script>
 <script src="js/data.js"></script>
+<script src="js/extra.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

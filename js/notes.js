@@ -1,4 +1,4 @@
-const CATS = ['ドリンク', '料理', '調理', '接客', '業務', '知識', 'その他'];
+const CATS = ['ワイン', 'ドリンク', '料理', '調理', '接客', '業務', '知識', 'その他'];
 const $ = id => document.getElementById(id);
 let notes = [], current = null, filter = '', timer;
 
@@ -18,6 +18,9 @@ function list(target, items, empty) {
 }
 
 function render() {
+  splitWine();
+  $('wine').hidden = !['', 'ワイン', ...Object.keys(FLAGS)].includes(filter);
+  if ($('wine').hidden) Object.keys(picked).forEach(k => picked[k] = '');
   renderWine();
   refreshViewer();
   notes.sort((a, b) => b.updated - a.updated);
@@ -27,7 +30,7 @@ function render() {
   list($('all'), notes.filter(n => (!filter || (FLAGS[filter] ? n[FLAGS[filter]] : n.category === filter)) && wineMatch(n)), 'この分類のメモはまだありません。');
   const q = norm($('q').value.trim());
   list($('results'), q ? notes.filter(n => norm(n.title + n.body + n.category).includes(q)) : [], q ? '見つかりませんでした。' : '言葉を入力してください。');
-  $('cats').replaceChildren(...CATS.slice(0, 6).map(c => {
+  $('cats').replaceChildren(...CATS.slice(0, 7).map(c => {
     const b = el('button', c);
     b.append(el('small', notes.filter(n => n.category === c).length + '件'));
     b.onclick = () => { filter = c; render(); location.hash = 'library'; };
@@ -42,7 +45,7 @@ function render() {
 }
 
 function openEditor(note) {
-  current = note || { id: Date.now().toString(36) + Math.random().toString(36).slice(2), title: '', body: '', category: CATS.includes(filter) ? filter : CATS[0] };
+  current = note || { id: Date.now().toString(36) + Math.random().toString(36).slice(2), title: '', body: '', category: CATS.includes(filter) ? filter : 'その他' };
   $('title').value = current.title;
   $('body').value = current.body;
   $('cat').value = current.category;
@@ -166,7 +169,7 @@ function refreshViewer() {
   $('vtitle').textContent = n.title || '無題';
   $('vcat').textContent = n.category;
   $('vbody').textContent = n.body;
-  $('vflags').replaceChildren(...(n.category === 'ドリンク' ? Object.entries(FLAGS) : []).map(([label, key]) => {
+  $('vflags').replaceChildren(...(['ワイン', 'ドリンク'].includes(n.category) ? Object.entries(FLAGS) : []).map(([label, key]) => {
     const b = el('button', label);
     b.setAttribute('aria-pressed', !!n[key]);
     b.onclick = async () => {
@@ -181,3 +184,11 @@ function refreshViewer() {
 $('edit').onclick = () => openEditor(viewing);
 $('back').onclick = () => $('viewer').close();
 $('viewer').addEventListener('close', () => { viewing = null; });
+
+// ドリンクのうち【品種】があるものはワインに分ける
+function splitWine() {
+  notes.filter(n => n.category === 'ドリンク' && n.body.includes('【品種】')).forEach(n => {
+    n.category = 'ワイン';
+    dbRun('readwrite', s => s.put(n)).catch(e => console.error(e));
+  });
+}
