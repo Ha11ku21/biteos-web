@@ -27,9 +27,9 @@ function render() {
   list($('recList'), notes.filter(n => n.rec), 'ワインを開いて「おすすめ」にチェックすると出ます。');
   list($('nomiList'), notes.filter(n => n.nomi), 'ワインを開いて「飲み放題」にチェックすると出ます。');
   list($('recent'), notes.slice(0, 5), '右下の＋から最初のメモを作れます。');
-  list($('all'), notes.filter(n => (!filter || (FLAGS[filter] ? n[FLAGS[filter]] : n.category === filter)) && wineMatch(n)), 'この分類のメモはまだありません。');
+  list($('all'), sorted(notes.filter(n => (!filter || (FLAGS[filter] ? n[FLAGS[filter]] : n.category === filter)) && wineMatch(n))), 'この分類のメモはまだありません。');
   const q = norm($('q').value.trim());
-  list($('results'), q ? notes.filter(n => norm(n.title + n.body + n.category).includes(q)) : [], q ? '見つかりませんでした。' : '言葉を入力してください。');
+  list($('results'), q ? sorted(notes.filter(n => norm(n.title + n.body + n.category).includes(q))) : [], q ? '見つかりませんでした。' : '言葉を入力してください。');
   $('cats').replaceChildren(...CATS.slice(0, 7).map(c => {
     const b = el('button', c);
     b.append(el('small', notes.filter(n => n.category === c).length + '件'));
@@ -192,3 +192,22 @@ function splitWine() {
     dbRun('readwrite', s => s.put(n)).catch(e => console.error(e));
   });
 }
+
+// 並び順（ホームの「最近のメモ」は常に更新順）
+let order = 'new';
+try { order = localStorage.getItem('mondo-order') || 'new'; } catch (e) { console.error(e); }
+const bare = n => n.title.replace(/^\d+[.．、]\s*/, ''); // 名前順では先頭の番号を無視
+function sorted(items) {
+  if (order === 'name') return items.sort((a, b) => bare(a).localeCompare(bare(b), 'ja', { numeric: true }));
+  if (order === 'num') return items.sort((a, b) => a.title.localeCompare(b.title, 'ja', { numeric: true }));
+  return items;
+}
+document.querySelectorAll('.order').forEach(s => {
+  s.value = order;
+  s.onchange = () => {
+    order = s.value;
+    try { localStorage.setItem('mondo-order', order); } catch (e) { console.error(e); }
+    document.querySelectorAll('.order').forEach(o => o.value = order);
+    render();
+  };
+});

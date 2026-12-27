@@ -23,8 +23,8 @@
     <h2>おすすめワイン</h2><ul id="recList" class="notes"></ul><h2>飲み放題ワイン</h2><ul id="nomiList" class="notes"></ul><h2>最近のメモ</h2>
     <ul id="recent" class="notes"></ul>
   </section>
-  <section id="library"><h1>ライブラリ</h1><div id="filters" class="chips"></div><div id="wine" class="wine"></div><ul id="all" class="notes"></ul></section>
-  <section id="search"><h1>検索</h1><input id="q" type="search" placeholder="料理名、品種、本文の言葉" aria-label="検索"><ul id="results" class="notes"></ul></section>
+  <section id="library"><h1>ライブラリ</h1><div id="filters" class="chips"></div><div id="wine" class="wine"></div><select class="order" aria-label="並び順"><option value="new">更新順</option><option value="name">名前順</option><option value="num">番号順</option></select><ul id="all" class="notes"></ul></section>
+  <section id="search"><h1>検索</h1><input id="q" type="search" placeholder="料理名、品種、本文の言葉" aria-label="検索"><select class="order" aria-label="並び順"><option value="new">更新順</option><option value="name">名前順</option><option value="num">番号順</option></select><ul id="results" class="notes"></ul></section>
   <section id="work"><h1>勤務</h1><p class="muted">勤務中モードは今後追加します。</p></section>
   <section id="settings"><h1>設定</h1><p class="muted">データはこの端末内だけに保存されます。</p><label>データを読み込む<input id="import" type="file" accept=".json,application/json"></label><button id="export" class="chipbtn">バックアップを保存</button><div id="backup"></div><label class="toggle"><input type="checkbox" id="awake">開いている間は画面を暗くしない</label><p id="awakeState" class="muted"></p></section>
 </main>

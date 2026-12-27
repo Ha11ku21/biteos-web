@@ -8,7 +8,9 @@ function saveMemo() {
 }
 function showMemo() {
   const left = memo.tasks.filter(t => !t.done);
-  $('memoBtn').textContent = left.length ? '✎ ' + left[0].text + (left.length > 1 ? '（他' + (left.length - 1) + '件）' : '') : '✎ メモ';
+  const lines = left.slice(0, 3).map(t => el('span', '・' + t.text));
+  if (left.length > 3) lines.push(el('small', '他' + (left.length - 3) + '件'));
+  $('memoBtn').replaceChildren(...(lines.length ? lines : [el('span', '✎ メモ')]));
   $('tasks').replaceChildren(...memo.tasks.map((t, i) => {
     const box = Object.assign(el('input', ''), { type: 'checkbox', checked: t.done });
     box.onchange = () => { t.done = box.checked; saveMemo(); };

@@ -1,5 +1,5 @@
 // ファイルを更新したら番号を上げる（v2 → v3）
-const CACHE = 'biteos-v8';
+const CACHE = 'biteos-v10';
 const FILES = ['./', 'index.html', 'manifest.json', 'css/style.css', 'js/database.js', 'js/notes.js',
   'js/navigation.js', 'js/app.js', 'js/extra.js', 'js/data.js', 'assets/icons/mondo-180.png', 'assets/icons/mondo-512.png'];
 self.addEventListener('install', e => {
