@@ -18,6 +18,9 @@ function move(list, i, step) {
   return true;
 }
 
+// 写真があれば1枚目だけを小さく表示する
+const thumb = n => Object.assign(el('img', ''), { src: n.image, alt: '', className: 'thumb' });
+
 function renderFloors() {
   for (const [key, name] of Object.entries(FLOOR_NAMES)) {
     const box = $('f' + key), list = floors[key], editing = sorting === key;
@@ -27,6 +30,8 @@ function renderFloors() {
       const count = c.items.filter(noteOf).length;
       const main = btn(c.name, () => editing ? editChoice(key, c) : openChoice(key, c), 'main');
       main.append(el('small', editing ? 'タップして編集' : c.type === 'one' ? 'すぐ開く' : count + '件'));
+      const pictured = c.items.map(noteOf).find(n => n?.image);
+      if (pictured) main.prepend(thumb(pictured));
       row.append(main);
       if (editing) row.append(btn('↑', () => { if (move(list, i, -1)) saveFloors(); }), btn('↓', () => { if (move(list, i, 1)) saveFloors(); }));
       return row;
@@ -74,6 +79,7 @@ function showChosen() {
       btn('↑', () => { move(draft.items, i, -1); showChosen(); }),
       btn('↓', () => { move(draft.items, i, 1); showChosen(); }),
       btn('×', () => { draft.items.splice(i, 1); showChosen(); }));
+    if (noteOf(id).image) li.prepend(thumb(noteOf(id)));
     return li;
   }));
   if (!draft.items.length) $('chosen').append(el('li', '下の一覧をタップして追加します。'));
@@ -89,6 +95,7 @@ function showPicker() {
       showChosen();
     });
     b.append(el('b', n.title || '無題'), el('span', n.category));
+    if (n.image) b.prepend(thumb(n));
     const li = el('li', '');
     li.append(b);
     return li;

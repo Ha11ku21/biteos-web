@@ -145,3 +145,6 @@ body{padding-bottom:calc(220px + env(safe-area-inset-bottom))}
 .cats button:nth-child(4)::after{content:"Servizio"}
 .cats button:nth-child(5)::after{content:"Lavoro"}
 .cats button:nth-child(6)::after{content:"Sapere"}
+
+.choice .main .thumb{float:left;margin:-6px 14px -6px -4px}
+#chosen .thumb{float:none;width:44px;height:44px;margin:0 8px 0 0}
