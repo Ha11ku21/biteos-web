@@ -131,3 +131,6 @@ body{padding-bottom:calc(220px + env(safe-area-inset-bottom))}
 #chosen{list-style:none;padding:0}
 #chosen li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);padding:4px 0}
 #chosen span{flex:1;overflow-wrap:anywhere}#chosen button{min-width:44px;color:var(--gold)}
+
+#memo>.chipbtn{align-self:flex-start}#memo>[hidden]{display:none}
+#pipVideo{width:100%;max-width:360px;margin-top:8px}

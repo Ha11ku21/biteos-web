@@ -31,6 +31,10 @@
 <dialog id="memo">
   <div class="bar"><span>やること・メモ</span><button id="memoClose">閉じる</button></div>
   <div class="row"><input id="task" placeholder="やることを追加" aria-label="やることを追加" enterkeyhint="done"><button id="taskAdd">追加</button></div>
+  <button id="pipMake" class="chipbtn">浮かせて表示（実験）</button>
+  <p id="pipState" class="muted" role="status"></p>
+  <video id="pipVideo" muted loop playsinline controls hidden></video>
+  <button id="pipStart" class="chipbtn" hidden>小窓にする</button>
   <ul id="tasks"></ul>
   <textarea id="free" placeholder="自由メモ" aria-label="自由メモ"></textarea>
 </dialog>
