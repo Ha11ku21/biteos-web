@@ -17,12 +17,10 @@
 </nav>
 <main>
   <section id="home">
-    <h1 class="brand">MONDO</h1>
-    <p class="muted">Cucina, vino e servizio</p>
-    <div id="cats" class="cats"></div>
-    <h2>おすすめワイン</h2><ul id="recList" class="notes"></ul><h2>飲み放題ワイン</h2><ul id="nomiList" class="notes"></ul><h2>最近のメモ</h2>
-    <ul id="recent" class="notes"></ul>
-  </section>
+    <h1 class="brand">MONDO</h1><p class="muted">Cucina, vino e servizio</p>
+    <div class="floors"><a href="#f1">1階<small>Primo</small></a><a href="#f2">2階<small>Secondo</small></a><a href="#f3">3階<small>Terzo</small></a><a href="#fall">ALL<small>Tutto</small></a></div>
+    <div hidden><div id="cats"></div><ul id="recList"></ul><ul id="nomiList"></ul><ul id="recent"></ul></div>
+  </section><section id="f1"></section><section id="f2"></section><section id="f3"></section><section id="fall"></section>
   <section id="library"><h1>ライブラリ</h1><div id="filters" class="chips"></div><div id="wine" class="wine"></div><select class="order" aria-label="並び順"><option value="new">更新順</option><option value="name">名前順</option><option value="num">番号順</option></select><ul id="all" class="notes"></ul></section>
   <section id="search"><h1>検索</h1><input id="q" type="search" placeholder="料理名、品種、本文の言葉" aria-label="検索"><select class="order" aria-label="並び順"><option value="new">更新順</option><option value="name">名前順</option><option value="num">番号順</option></select><ul id="results" class="notes"></ul></section>
   <section id="work"><h1>勤務</h1><p class="muted">勤務中モードは今後追加します。</p></section>
@@ -36,16 +34,27 @@
   <ul id="tasks"></ul>
   <textarea id="free" placeholder="自由メモ" aria-label="自由メモ"></textarea>
 </dialog>
+<dialog id="group">
+  <div class="bar"><button id="groupClose">戻る</button><button id="groupEdit">編集</button></div>
+  <h1 id="groupName"></h1><ul id="groupItems" class="notes"></ul>
+</dialog>
+<dialog id="choice">
+  <div class="bar"><button id="choiceDel" class="danger">削除</button><button id="choiceCancel">やめる</button><button id="choiceSave">保存</button></div>
+  <input id="choiceName" placeholder="選択肢の名前" aria-label="選択肢の名前">
+  <select id="choiceType" aria-label="入れるファイルの数"><option value="one">ファイル1つ（タップですぐ開く）</option><option value="many">ファイル複数（一覧から選ぶ）</option></select>
+  <h2>入れたファイル</h2><ol id="chosen"></ol>
+  <h2>追加する</h2><input id="pickQ" type="search" placeholder="名前や分類で探す" aria-label="ファイルを探す"><ul id="pickList" class="notes"></ul>
+</dialog>
 <dialog id="viewer">
   <div class="bar"><button id="back">戻る</button><button id="edit">編集</button></div>
-  <img id="vphoto" alt="メモの写真" hidden><h1 id="vtitle"></h1><p id="vcat" class="muted"></p><div id="vflags" class="chips"></div><div id="vbody"></div>
+  <div id="vphoto" class="photos" hidden></div><h1 id="vtitle"></h1><p id="vcat" class="muted"></p><div id="vflags" class="chips"></div><div id="vbody"></div>
 </dialog>
 <dialog id="editor">
   <div class="bar"><button id="del" class="danger">削除</button><span id="status" class="muted"></span><button id="close">完了</button></div>
   <input id="title" placeholder="タイトル" aria-label="タイトル">
   <select id="cat" aria-label="分類"></select>
-  <img id="photo" alt="メモの写真" hidden>
-  <div class="opts"><label><input type="checkbox" id="rec">おすすめ</label><label><input type="checkbox" id="nomi">飲み放題</label><label class="pick">写真を追加・変更<input type="file" id="file" accept="image/*" hidden></label><button id="nophoto">写真を外す</button></div>
+  <div id="photo" class="photos" hidden></div>
+  <div class="opts"><label><input type="checkbox" id="rec">おすすめ</label><label><input type="checkbox" id="nomi">飲み放題</label><label class="pick">写真を追加<input type="file" id="file" accept="image/*" multiple hidden></label><button id="nophoto">表示中の写真を外す</button></div>
   <textarea id="body" placeholder="本文" aria-label="本文"></textarea>
 </dialog>
 <script src="js/database.js"></script>
@@ -53,6 +62,7 @@
 <script src="js/navigation.js"></script>
 <script src="js/data.js"></script>
 <script src="js/extra.js"></script>
+<script src="js/floors.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

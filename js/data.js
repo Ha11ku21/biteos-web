@@ -13,11 +13,12 @@ $('import').onchange = async e => {
     // 自分で付けたチェックと写真は残す
     for (const n of data.notes) {
       const o = old.get(n.id);
-      await dbRun('readwrite', s => s.put(o ? { ...n, rec: o.rec, nomi: o.nomi, image: o.image || n.image } : n));
+      await dbRun('readwrite', s => s.put(o ? { ...n, rec: o.rec, nomi: o.nomi, image: o.image || n.image, images: o.image ? o.images : n.images } : n));
     }
     notes = await dbRun('readonly', s => s.getAll());
     render();
     if (data.memo) mergeMemo(data.memo);
+    if (data.floors) loadFloors(data.floors);
     alert('読み込みました。');
   } catch (err) {
     alert('読み込めませんでした。ファイルを確認してください。');
@@ -33,7 +34,7 @@ $('export').onclick = async () => {
   try {
     const all = await dbRun('readonly', s => s.getAll());
     const name = 'mondo-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-    const file = new File([JSON.stringify({ notes: all, memo })], name, { type: 'application/json' });
+    const file = new File([JSON.stringify({ notes: all, memo, floors })], name, { type: 'application/json' });
     const status = el('p', all.length + '件（' + (file.size / 1048576).toFixed(1) + 'MB）を用意しました。下から保存してください。');
     URL.revokeObjectURL(backupUrl);
     backupUrl = URL.createObjectURL(file);

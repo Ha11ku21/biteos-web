@@ -18,6 +18,7 @@ function list(target, items, empty) {
 }
 
 function render() {
+  window.renderFloors?.();
   splitWine();
   $('wine').hidden = !['', 'ワイン', ...Object.keys(FLAGS)].includes(filter);
   if ($('wine').hidden) Object.keys(picked).forEach(k => picked[k] = '');
@@ -52,40 +53,77 @@ function openEditor(note) {
   $('status').textContent = '';
   $('rec').checked = !!current.rec;
   $('nomi').checked = !!current.nomi;
-  photo = current.image || '';
+  photos = photosOf(current);
   showPhoto();
   $('editor').showModal();
 }
 
-let photo = '';
-function showPhoto() {
-  $('photo').hidden = $('nophoto').hidden = !photo;
-  if (photo) $('photo').src = photo;
+let photos = [];
+const photosOf = n => n.images?.length ? n.images.slice() : n.image ? [n.image] : [];
+const position = track => Math.round(track.scrollLeft / (track.clientWidth || 1));
+
+// 横にスライドして見る
+function slider(box, list, start = 0) {
+  box.hidden = !list.length;
+  const key = list.join();
+  if (box.key === key) return;
+  box.key = key;
+  const track = el('div', '');
+  track.className = 'track';
+  track.append(...list.map((src, i) => Object.assign(el('img', ''), { src, alt: '写真' + (i + 1) })));
+  const count = el('span', '');
+  const update = () => count.textContent = (position(track) + 1) + ' / ' + list.length;
+  const button = (label, step) => {
+    const b = el('button', label);
+    b.setAttribute('aria-label', step < 0 ? '前の写真' : '次の写真');
+    b.onclick = () => track.scrollTo({ left: (position(track) + step) * track.clientWidth, behavior: 'smooth' });
+    return b;
+  };
+  const bar = el('div', '');
+  bar.className = 'pager';
+  bar.hidden = list.length < 2;
+  bar.append(button('‹', -1), count, button('›', 1));
+  track.onscroll = update;
+  box.replaceChildren(track, bar);
+  requestAnimationFrame(() => { track.scrollLeft = start * track.clientWidth; update(); });
+}
+function showPhoto(start = 0) {
+  $('nophoto').hidden = !photos.length;
+  $('photo').key = null;
+  slider($('photo'), photos, start);
+}
+async function shrink(file) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+  const c = Object.assign(document.createElement('canvas'), { width: bmp.width * k, height: bmp.height * k });
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.8);
 }
 $('file').onchange = async e => {
-  const f = e.target.files[0];
-  if (!f) return;
-  try {
-    const bmp = await createImageBitmap(f);
-    const k = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
-    const c = Object.assign(document.createElement('canvas'), { width: bmp.width * k, height: bmp.height * k });
-    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-    photo = c.toDataURL('image/jpeg', 0.8);
-    showPhoto();
-    await save();
-  } catch (err) {
-    alert('この写真は読み込めませんでした。');
+  const first = photos.length;
+  let failed = 0;
+  for (const f of e.target.files) {
+    try { photos.push(await shrink(f)); } catch (err) { failed++; }
   }
   e.target.value = '';
+  showPhoto(first);
+  await save();
+  if (failed) alert(failed + '枚の写真は読み込めませんでした。');
 };
-$('nophoto').onclick = () => { photo = ''; showPhoto(); save(); };
+$('nophoto').onclick = () => {
+  const track = $('photo').querySelector('.track');
+  const i = track ? position(track) : 0;
+  photos.splice(i, 1);
+  showPhoto(Math.max(0, i - 1));
+  save();
+};
 
 async function save() {
   clearTimeout(timer);
   const n = current;
   if (!n) return;
-  const next = { title: $('title').value, body: $('body').value, category: $('cat').value, rec: $('rec').checked, nomi: $('nomi').checked, image: photo };
-  const changed = Object.keys(next).some(k => (next[k] || '') !== (n[k] || ''));
+  const next = { title: $('title').value, body: $('body').value, category: $('cat').value, rec: $('rec').checked, nomi: $('nomi').checked, images: photos.slice(), image: photos[0] || '' };
+  const changed = Object.keys(next).some(k => (k === 'images' ? next[k].join() !== photosOf(n).join() : (next[k] || '') !== (n[k] || '')));
   if (!changed || (!next.title && !next.body && !next.image && !notes.includes(n))) return;
   Object.assign(n, next, { updated: Date.now() });
   if (!notes.includes(n)) notes.push(n);
@@ -164,8 +202,7 @@ function refreshViewer() {
   const n = viewing;
   if (!n) return;
   if (!notes.includes(n)) { viewing = null; $('viewer').close(); return; }
-  $('vphoto').hidden = !n.image;
-  if (n.image) $('vphoto').src = n.image;
+  slider($('vphoto'), photosOf(n));
   $('vtitle').textContent = n.title || '無題';
   $('vcat').textContent = n.category;
   $('vbody').textContent = n.body;
