@@ -134,3 +134,14 @@ body{padding-bottom:calc(220px + env(safe-area-inset-bottom))}
 
 #memo>.chipbtn{align-self:flex-start}#memo>[hidden]{display:none}
 #pipVideo{width:100%;max-width:360px;margin-top:8px}
+
+.floors{grid-template-columns:1fr}.floors a{min-height:120px}.floors a:last-child{background:var(--card)}
+
+.floors{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}.floors a{min-height:96px;font-size:1.6rem}
+.cats button:first-child{grid-column:auto;background:var(--card);padding:14px 16px;font-size:1.15rem;border-color:var(--line)}
+.cats button:first-child::after{content:"Bevande";color:var(--gold)}
+.cats button:nth-child(2)::after{content:"Piatti"}
+.cats button:nth-child(3)::after{content:"Cucina"}
+.cats button:nth-child(4)::after{content:"Servizio"}
+.cats button:nth-child(5)::after{content:"Lavoro"}
+.cats button:nth-child(6)::after{content:"Sapere"}

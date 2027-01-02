@@ -27,11 +27,11 @@ function render() {
   notes.sort((a, b) => b.updated - a.updated);
   list($('recList'), notes.filter(n => n.rec), 'ワインを開いて「おすすめ」にチェックすると出ます。');
   list($('nomiList'), notes.filter(n => n.nomi), 'ワインを開いて「飲み放題」にチェックすると出ます。');
-  list($('recent'), notes.slice(0, 5), '右下の＋から最初のメモを作れます。');
+  list($('recent'), notes.filter(n => n.category !== 'ワイン').slice(0, 5), '右下の＋から最初のメモを作れます。');
   list($('all'), sorted(notes.filter(n => (!filter || (FLAGS[filter] ? n[FLAGS[filter]] : n.category === filter)) && wineMatch(n))), 'この分類のメモはまだありません。');
   const q = norm($('q').value.trim());
   list($('results'), q ? sorted(notes.filter(n => norm(n.title + n.body + n.category).includes(q))) : [], q ? '見つかりませんでした。' : '言葉を入力してください。');
-  $('cats').replaceChildren(...CATS.slice(0, 7).map(c => {
+  $('cats').replaceChildren(...CATS.slice(1, 7).map(c => {
     const b = el('button', c);
     b.append(el('small', notes.filter(n => n.category === c).length + '件'));
     b.onclick = () => { filter = c; render(); location.hash = 'library'; };

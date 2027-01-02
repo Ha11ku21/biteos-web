@@ -1,5 +1,5 @@
 // 階ごとの選択肢（この端末に保存。バックアップにも含まれる）
-const FLOOR_NAMES = { 1: '1階', 2: '2階', 3: '3階', all: 'ALL' };
+const FLOOR_NAMES = { 1: '1階', 2: '2階', 3: '3階' };
 let floors = { 1: [], 2: [], 3: [], all: [] };
 try { floors = { ...floors, ...JSON.parse(localStorage.getItem('mondo-floors')) }; } catch (e) { console.error(e); }
 let draft = null, sorting = '', opened = null; // draft: 編集中の選択肢

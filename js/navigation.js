@@ -1,5 +1,5 @@
 // URLの#名前に合わせて画面を切り替える
-const SCREENS = ['home', 'library', 'search', 'work', 'settings', 'f1', 'f2', 'f3', 'fall'];
+const SCREENS = ['home', 'library', 'search', 'work', 'settings', 'f1', 'f2', 'f3'];
 
 function showScreen() {
   const name = SCREENS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
